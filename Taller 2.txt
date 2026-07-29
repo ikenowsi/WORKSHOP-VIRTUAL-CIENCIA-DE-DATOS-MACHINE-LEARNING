@@ -1,0 +1,37 @@
+Son 6 fases obligatorias para proyectos de IA/Analítica con calidad asegurada.
+
+F1: Entendimiento del negocio y de los datos.
+
+F2: Preparación de datos.
+
+F3: Modelado IA.
+
+F4: Evaluación QA (calidad, revisar que no haya sesgos o correlaciones raras con DAX Studio).
+
+F5: Despliegue.
+
+F6: Monitoreo.
+
+Fase de Limpieza y Preparación 
+
+El dataset de OSMI viene súper desordenado
+
+Lenguaje M: Es el lenguaje de Power Query funcional y distingue mayúsculas/minúsculas). Se usó para renombrar en masa las columnas de inglés a español (Age -> Edad, Gender -> Genero, treatment -> Tratamiento.
+
+Filtro de Edad: Se limpian inconsistencias. Solo valen edades entre >17 y <71 años.
+
+Normalización de Género: Se usó una función DAX (SWITCH) con TRIM para agrupar todo ese relajo de respuestas abiertas en solo 3 categorías limpias: "Male", "Female" y "Other".
+
+La columna clave "InterferenciaTrabajo" tenía muchos vacíos/NA.
+
+En vez de borrar las filas o meter cualquier texto, se corrió un Script de Python integrado directo en Power Query usando Scikit-Learn.
+
+Algoritmo KNN (K-Nearest Neighbors con k=5): Se binarizaron las categorías con OneHotEncoder y se escaló la edad con StandardScaler. El modelo analiza los 5 vecinos más cercanos (perfiles más parecidos) para rellenar de forma inteligente los datos que faltaban.
+
+Historial Familiar (88% impacto) -> El factor más determinante para ver quién busca tratamiento.
+
+Interferencia en Trabajo (74% impacto).
+
+Beneficios de Salud (58% impacto).
+
+Trabajo Remoto (32% impacto).
