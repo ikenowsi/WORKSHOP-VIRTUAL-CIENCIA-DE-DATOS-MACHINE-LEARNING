@@ -1,0 +1,139 @@
+1. CARGA Y VISTA PREVIA DEL CONJUNTO DE DATOS:
+* Carga del archivo "titanic.csv" en un DataFrame estructurado mediante:
+  df = pd.read_csv("titanic.csv")
+* Inspección inicial de las primeras 5 filas (df.head()) para reconocimiento 
+  de tipos de datos, variables categóricas, numéricas y presencia de valores nulos.
+
+2. ANÁLISIS DE VARIABLES CATEGÓRICAS - CATEGÓRICAS (Sex vs. Survived):
+* Agrupamiento multidimensional utilizando la función groupby():
+  dfGroup01 = df.groupby(['Sex', 'Survived'])
+* Conteo de observaciones por contenedor mediante dfGroup01['Survived'].count():
+  - Pasajeros Femeninos (Female): 81 fallecieron (0) | 233 sobrevivieron (1).
+  - Pasajeros Masculinos (Male): 468 fallecieron (0) | 109 sobrevivieron (1).
+* INTERPRETACIÓN SOCIAL Y ÉTICA: 
+  El análisis demuestra un impacto directo y contundente de la regla de evacuación 
+  histórica "mujeres y niños primero". Las mujeres tuvieron prioridad absoluta 
+  para abordar los botes salvavidas, reflejándose en una tasa de supervivencia 
+  extremadamente alta en comparación con la población masculina.
+* VISUALIZACIÓN DE CONTEO (sns.countplot):
+  - Gráfico 1 (sns.countplot(data=df, x="Sex")): Demuestra que la población a bordo 
+    era mayoritariamente masculina (577 hombres frente a 314 mujeres).
+  - Gráfico 2 (sns.countplot(data=df, x="Sex", hue="Survived")): Confirma visualmente 
+    la inversión completa de las barras de supervivencia según el género, validando 
+    que el sexo fue un factor crítico de vida o muerte.
+
+3. ANÁLISIS DE VARIABLES NUMÉRICAS - NUMÉRICAS (Survived vs. Age):
+* Cálculo del coeficiente de correlación lineal de Pearson mediante:
+  df[["Age","Survived"]].corr()
+* RESULTADO: -0.077221
+* INTERPRETACIÓN ESTADÍSTICA:
+  Al ser un valor extremadamente cercano a cero, se concluye que no existe una 
+  relación lineal directa entre la edad del pasajero y su probabilidad de sobrevivir. 
+  El signo negativo ligero indica que a mayor edad la probabilidad disminuía sutilmente, 
+  pero no constituye una regla general debido a que la supervivencia dependió de factores 
+  más determinantes (como el sexo o la clase).
+* VISUALIZACIÓN DE DISPERSIÓN Y REGRESIÓN (sns.relplot y sns.regplot):
+  Los gráficos muestran dos columnas de puntos casi idénticas en los contenedores 
+  0.0 y 1.0 de supervivencia. La línea de regresión es prácticamente horizontal con una 
+  pendiente negativa casi imperceptible, confirmando la falta de un patrón lineal claro. 
+  Se destaca como dato atípico (outlier) que casi todos los adultos mayores de 65 años 
+  fallecieron, a excepción de un único pasajero de 80 años que logró salvarse.
+
+4. ANÁLISIS DE VARIABLES CATEGÓRICAS - NUMÉRICAS (Pclass vs. Age):
+* Extracción de estadísticas descriptivas por grupo mediante df.groupby('Pclass')['Age'].describe():
+  - Primera Clase (1): Edad promedio de 38.2 años | Mediana de 37.0 años.
+  - Segunda Clase (2): Edad promedio de 29.8 años | Mediana de 29.0 años.
+  - Tercera Clase (3): Edad promedio de 25.1 años | Mediana de 24.0 años.
+* INTERPRETACIÓN SOCIOECONÓMICA:
+  Existe una relación inversa entre la clase del boleto y la edad. Los compartimentos 
+  más costosos (Primera Clase) eran ocupados por personas maduras (mayores de 30 años), 
+  mientras que los boletos más económicos (Tercera Clase) eran adquiridos por una 
+  población significativamente más joven.
+* VISUALIZACIÓN DE DISTRIBUCIÓN (sns.boxplot y sns.swarmplot):
+  - El diagrama de caja (Boxplot) confirma visualmente el descenso sucesivo de las 
+    medianas y los cuartiles de edad a medida que se baja de clase.
+  - El gráfico de enjambre (Swarmplot) muestra una enorme masa densa de puntos individuales 
+    concentrada entre los 15 y 30 años dentro de la Tercera Clase, validando la 
+    concentración juvenil en dicho sector.
+
+5. RESOLUCIÓN DE EJERCICIOS COMPLEMENTARIOS:
+* Pclass vs. Survived: 
+  - Primera Clase: 136 sobrevivieron / 80 fallecieron.
+  - Segunda Clase: 87 sobrevivieron / 97 fallecieron.
+  - Tercera Clase: 119 sobrevivieron / 372 fallecieron.
+  - Interpretación: Demuestra una correlación directa entre el estatus socioeconómico 
+    del pasajero y su probabilidad de salvarse (mayor tasa de supervivencia en clases altas).
+* Embarked vs. Pclass:
+  - Revela el trasfondo económico del puerto de origen. Cherburgo (C) aportó una alta 
+    proporción de pasajeros adinerados (85 en Primera Clase), Queenstown (Q) concentró 
+    perfiles de bajos recursos (72 en Tercera Clase) y Southampton (S) fue la terminal 
+    principal de partida con la mayor masa de pasajeros en Tercera Clase (353).
+* Embarked vs. Survived:
+  - Cherburgo fue el único puerto donde sobrevivieron más personas de las que fallecieron 
+    (93 vs 75) debido a su alta composición de pasajeros de Primera Clase, mientras que 
+    Southampton registró la mayor letalidad (427 fallecidos).
+* Fare vs. Survived:
+  - Ratifica la hipótesis socioeconómica: en las tarifas nulas o extremadamente bajas 
+    la tasa de mortalidad fue absoluta, mientras que en los rangos de tarifas más 
+    costosas (ej. 247.5, 262.3 o 512.3) la supervivencia fue casi del 100%.
+
+----------------------------------------------------------------------
+PARTE 2: PROCESAMIENTO CLIMÁTICO - PIPELINE NOAA CPC (ENSO / ONI)
+Proyecto: ENSO-SMART EC (Monitoreo de Variabilidad Climática en Ecuador)
+----------------------------------------------------------------------
+
+1. CONCEPTOS CLIMÁTICOS CLAVE:
+* ENSO (El Niño-Southern Oscillation): Fenómeno acoplado océano-atmósfera del Pacífico tropical.
+* ONI (Oceanic Niño Index): Índice oficial de la NOAA calculado como el promedio móvil 
+  trimestral de las anomalías de la temperatura superficial del mar (SST) en la región Niño 3.4.
+  - El Niño: ONI >= +0.5 °C (Fase Cálida)
+  - La Niña: ONI <= -0.5 °C (Fase Fría)
+  - Neutral: Entre -0.5 °C y +0.5 °C
+* Región Niño 3.4: Zona del Pacífico Central (5°N-5°S, 170°W-120°W) representativa del ENSO global.
+* Región Niño 1+2: Zona costera oriental cercana a Ecuador, crítica para capturar impactos rápidos locales.
+
+2. INGENIERÍA DE CARACTERÍSTICAS Y PARSEO DE DATOS:
+* Descarga automatizada de la serie temporal cruda directamente desde el servidor de NOAA:
+  URL: https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt
+* Transformación de la estructura tabular (`SEAS`, `YR`, `TOTAL`, `ANOM`) mediante un mapeo 
+  cronológico inverso utilizando un diccionario de trimestres móviles (`SEAS_A_MES`), 
+  generando estampas de tiempo (`pd.to_datetime`) limpias y ordenadas de forma ascendente.
+
+3. ESTADÍSTICA DESCRIPTIVA DE LA SERIE HISTÓRICA (1950 - 2026):
+* Rango Temporal Evaluado: 1 de enero de 1950 al 1 de abril de 2026 (916 trimestres registrados).
+* Distribución Histórica de Fases:
+  - Fase Neutral: 419 trimestres (Estado predominante y de equilibrio del sistema).
+  - Fase La Niña: 252 trimestres.
+  - Fase El Niño: 245 trimestres.
+* Métricas de la Región Niño 3.4 (Temperatura Absoluta - TOTAL):
+  - Promedio Histórico: 26.90 °C | Desviación Estándar: 0.94 °C.
+  - Rango Físico Real: Mínimo absoluto de 24.38 °C hasta un Máximo extremo de 29.26 °C.
+  - Línea Base del ONI: Promedio histórico de 0.03 °C con una mediana de -0.05 °C, 
+    confirmando la estabilidad estacionaria del Pacífico Central a largo plazo.
+
+4. ANÁLISIS DE DISTRIBUCIÓN Y DETECCIÓN DE EVENTOS EXTREMOS:
+* Análisis del Índice ONI (Histograma + KDE y Boxplot):
+  - La curva KDE muestra una distribución acampanada con una ligera asimetría positiva hacia 
+    la derecha, indicando que las anomalías cálidas pueden alcanzar magnitudes más extremas.
+  - El Boxplot detecta valores atípicos (outliers) exclusivamente en el extremo derecho 
+    (por encima de los +2.1 °C). Estos representan los eventos extraordinarios históricos 
+    denominados "Mega El Niño" o "El Niño Godzilla" (1982-1983, 1997-1998 y 2015-2016 con un 
+    pico de +2.75 °C).
+  - Para La Niña, el mínimo histórico absoluto se registró a finales de 1973 con -2.03 °C.
+* Análisis de la Temperatura Absoluta (TOTAL):
+  - La distribución es ligeramente bimodal y achatada en el centro debido a los ciclos 
+    estacionales de calentamiento/enfriamiento anual.
+  - El Boxplot no muestra valores atípicos, confirmando que las fluctuaciones térmicas extremas 
+    se mantienen dentro de los límites físicos y geográficos de la región oceánica.
+
+5. VENTAJAS TÉCNICAS DE CONSOLIDAR UN DATAFRAME UNIFICADO (Niño 3.4 + Niño 1+2):
+* Acoplamiento Global-Local: Permite correlacionar el estado macro del Pacífico Central (Niño 3.4) 
+  con las variaciones térmicas inmediatas de la costa de Ecuador (Niño 1+2).
+* Alerta Temprana e Inclusión Costera: La región Niño 1+2 reacciona más rápido; integrarla en la 
+  matriz de datos permite detectar señales térmicas tempranas para la planificación nacional.
+* Mitigación de Falsos Negativos Climáticos: Evita subestimar impactos destructivos en territorio 
+  ecuatoriano cuando un evento "El Niño" se visualiza débil o neutral en el Pacífico Central.
+* Optimización de Pipelines de Machine Learning: Estructura una matriz limpia unificada bajo una 
+  misma estampa de tiempo (`FECHA`), facilitando la ingeniería de características simultánea 
+  (creación de Lags, medias móviles y volatilidades para ambas regiones) y el entrenamiento 
+  eficiente de algoritmos predictivos (ej. Random Forest).
